@@ -44,8 +44,8 @@ public class AuthController {
 			Usuario usuarioLogueado = servicio.login(usuario.getUserName(), usuario.getPassword());
 
 			if (usuarioLogueado != null) {
-				String token = JwtUtils.generarToken(usuario.getUserName(), usuario.getRol());
-				return ResponseEntity.ok("Login exitoso: \n" + usuarioLogueado + "\n token: " + token);
+				String token = JwtUtils.generarToken(usuarioLogueado.getUserName(), usuarioLogueado.getRol());
+				return ResponseEntity.ok("token: "+token);
 			}
 			return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Credenciales incorrectas");
 		} catch (Exception e) {
@@ -55,31 +55,41 @@ public class AuthController {
 	}
 
 	@GetMapping("/perfil")
-	public ResponseEntity<?> perfil(@RequestHeader("Authorization") String authHeader){
-		try {
-		if(authHeader==null || !authHeader.startsWith("Bearer ")) {
-				return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Token no enviado, formato incorrecto");
-			} 
-		
-		String token=authHeader.replace("Bearer", "");
-		
-		DecodedJWT jwt=JwtUtils.validarToken(token);
-		
-		if(jwt==null) {
-			return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Acceso denegado");
-		}
-		
-		String usuario = jwt.getSubject(); // Obtiene el username del token
+	public ResponseEntity<?> verPerfil(
+	        @RequestHeader("Authorization") String authHeader) {
 
-		String rol = jwt.getClaim("rol").asString(); // Obtiene el rol del token
-		
-		return ResponseEntity.ok( // Respuesta exitosa
-				Map.of("Mensaje", "Bienvenido :", "Usuario", usuario, "Rol", rol, "Estatus",
-						"Autenticado Exitosamente"));
-		
-		} catch (Exception e) {
-			// TODO: handle exception
-		}
+	    try {
+	    	System.out.println("Header recibido: [" + authHeader + "]");
+	        if (authHeader == null || !authHeader.startsWith("Bearer ")) {
+	            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+	                    .body("Token no enviado o formato incorrecto");
+	        }
+
+	        String token = authHeader.substring(7);
+
+	        DecodedJWT jwt = JwtUtils.validarToken(token);
+
+	        if (jwt == null) {
+	            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+	                    .body("Acceso denegado");
+	        }
+
+	        String usuario = jwt.getSubject();
+	        String rol = jwt.getClaim("rol").asString();
+
+	        return ResponseEntity.ok(
+	                Map.of(
+	                        "Mensaje", "Bienvenido",
+	                        "Usuario", usuario,
+	                        "Rol", rol,
+	                        "Estatus", "Autenticado Exitosamente"));
+
+	    } catch (Exception e) {
+	        e.printStackTrace();
+
+	        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+	                .body("Error al verPerfil");
+	    }
 	}
 
 }
