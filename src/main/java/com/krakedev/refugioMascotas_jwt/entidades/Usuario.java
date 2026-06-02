@@ -28,9 +28,8 @@ public class Usuario {
 		super();
 	}
 
-	public Usuario(Long id, String userName, String password, String rol) {
+	public Usuario(String userName, String password, String rol) {
 		super();
-		this.id = id;
 		this.userName = userName;
 		this.password = password;
 		this.rol = rol;
