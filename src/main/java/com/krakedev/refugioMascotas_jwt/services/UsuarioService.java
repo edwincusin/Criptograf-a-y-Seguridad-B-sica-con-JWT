@@ -2,6 +2,7 @@ package com.krakedev.refugioMascotas_jwt.services;
 
 import java.util.Optional;
 
+import org.mindrot.jbcrypt.BCrypt;
 import org.springframework.stereotype.Service;
 
 import com.krakedev.refugioMascotas_jwt.entidades.Usuario;
@@ -18,6 +19,9 @@ public class UsuarioService {
 	}
 	
 	public Usuario insertar(Usuario usuario) {
+		
+		String passwordEncriptada = BCrypt.hashpw(usuario.getPassword(), BCrypt.gensalt());
+		usuario.setPassword(passwordEncriptada);
 		return repositorio.save(usuario);
 	}
 	
@@ -26,8 +30,10 @@ public class UsuarioService {
 
 	    if (usuario.isPresent()) {
 	        Usuario u = usuario.get();
+	        
+	        boolean passwordCorrecto=BCrypt.checkpw(password,u.getPassword());
 
-	        if (u.getPassword().equals(password)) {
+	        if (passwordCorrecto) {
 	            return u;
 	        }
 	    } 

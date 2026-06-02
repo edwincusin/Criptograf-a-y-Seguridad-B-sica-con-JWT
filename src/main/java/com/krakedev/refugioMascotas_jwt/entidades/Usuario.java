@@ -15,13 +15,13 @@ public class Usuario {
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Long id;
 	
-	@Column(nullable = false,unique = true)
+	@Column(name="username",nullable = false,unique = true)
 	private String userName;
 	
-	@Column(nullable = false)
+	@Column(name="password",nullable = false)
 	private String password;
 	
-	@Column(nullable = false)
+	@Column(name="rol",nullable = false)
 	private String rol;
 
 	public Usuario() {

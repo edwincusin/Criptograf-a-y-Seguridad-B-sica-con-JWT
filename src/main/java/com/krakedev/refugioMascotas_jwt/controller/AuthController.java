@@ -20,13 +20,13 @@ public class AuthController {
 		this.servicio = servicio;
 	}
 
-	@PostMapping
+	@PostMapping("/registrar")
 	public ResponseEntity<?> insertar(@RequestBody Usuario usuario) {
 		try {
 			Usuario nuevo = servicio.insertar(usuario);
 			return ResponseEntity.status(HttpStatus.CREATED).body(nuevo);
 		} catch (Exception e) {
-			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Error al logear");
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Error al crear"+e.getMessage());
 		}
 
 	}
